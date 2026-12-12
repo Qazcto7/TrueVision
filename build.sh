@@ -4,8 +4,16 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
+SKLAUNCHER_DIR="${SKLAUNCHER_DIR:-$HOME/.sklauncher}"
+MC_VERSION="${MC_VERSION:-26.4}"
+MC_JAR="$SKLAUNCHER_DIR/versions/$MC_VERSION/$MC_VERSION.jar"
+if [ ! -f "$MC_JAR" ]; then
+    echo "[ERROR] Minecraft $MC_VERSION.jar not found: $MC_JAR"
+    exit 1
+fi
+
 echo "=========================================================="
-echo "  TrueVision - Minecraft 26.3"
+echo "  TrueVision - Minecraft $MC_VERSION"
 echo "  Standalone Compiler (Java 25+ / Mojang Mappings)"
 echo "=========================================================="
 
@@ -27,13 +35,6 @@ else
 fi
 
 # 2. Collect SKLauncher libraries
-SKLAUNCHER_DIR="${SKLAUNCHER_DIR:-$HOME/.sklauncher}"
-MC_JAR="$SKLAUNCHER_DIR/versions/26.3/26.3.jar"
-if [ ! -f "$MC_JAR" ]; then
-    echo "[ERROR] Minecraft 26.3.jar not found: $MC_JAR"
-    exit 1
-fi
-
 find_latest_jar() {
     local dir="$1"
     local pattern="$2"
@@ -49,7 +50,10 @@ SLF4J_JAR=$(find_latest_jar "$SKLAUNCHER_DIR/libraries/org/slf4j/slf4j-api" "slf
 FASTUTIL_JAR=$(find_latest_jar "$SKLAUNCHER_DIR/libraries/it/unimi/dsi/fastutil" "fastutil-*.jar")
 BRIGADIER_JAR=$(find_latest_jar "$SKLAUNCHER_DIR/libraries/com/mojang/brigadier" "brigadier-*.jar")
 DFU_JAR=$(find_latest_jar "$SKLAUNCHER_DIR/libraries/com/mojang/datafixerupper" "datafixerupper-*.jar")
-FABRIC_API_MOD=$(find_latest_jar "$SKLAUNCHER_DIR/instances/fabric-latest/mods" "fabric-api-*.jar")
+FABRIC_API_MOD=$(find_latest_jar "$SKLAUNCHER_DIR/instances/fabric-26-4/mods" "fabric-api-*+${MC_VERSION}.jar")
+if [ -z "$FABRIC_API_MOD" ]; then
+    FABRIC_API_MOD=$(find_latest_jar "$SKLAUNCHER_DIR/instances/fabric-latest/mods" "fabric-api-*.jar")
+fi
 
 for req_var in LOADER_JAR MIXIN_JAR GSON_JAR BRIGADIER_JAR FABRIC_API_MOD; do
     if [ -z "${!req_var}" ] || [ ! -f "${!req_var}" ]; then
@@ -92,19 +96,21 @@ if [ -f "LICENSE" ]; then
     cp "LICENSE" "$TMP_BUILD/LICENSE"
 fi
 
-OUTPUT_JAR="build/libs/TrueVision-26.3-1.0.0.jar"
+OUTPUT_JAR="build/libs/TrueVision-${MC_VERSION}-1.0.0.jar"
 echo "[3/3] Packaging JAR: $OUTPUT_JAR"
 "$JAR_BIN" --create --file "$OUTPUT_JAR" -C "$TMP_BUILD" .
 
-# 3. Install automatically into SKLauncher fabric-latest mods directory
-DEST_DIR="$SKLAUNCHER_DIR/instances/fabric-latest/mods"
-if [ -d "$DEST_DIR" ]; then
-    rm -f "$DEST_DIR"/AntiInvis-*.jar "$DEST_DIR"/TrueVision-*.jar
-    cp "$OUTPUT_JAR" "$DEST_DIR/TrueVision-26.3-1.0.0.jar"
-    echo "  -> Installed into SKLauncher 'fabric-latest' mods folder!"
-fi
+# 3. Install automatically into SKLauncher Fabric mods directories
+for INSTANCE_NAME in "fabric-26-4" "fabric-latest"; do
+    DEST_DIR="$SKLAUNCHER_DIR/instances/$INSTANCE_NAME/mods"
+    if [ -d "$DEST_DIR" ]; then
+        rm -f "$DEST_DIR"/AntiInvis-*.jar "$DEST_DIR"/TrueVision-*.jar
+        cp "$OUTPUT_JAR" "$DEST_DIR/TrueVision-${MC_VERSION}-1.0.0.jar"
+        echo "  -> Installed into SKLauncher '$INSTANCE_NAME' mods folder!"
+    fi
+done
 
 echo "=========================================================="
-echo "  [SUCCESS] Built TrueVision-26.3-1.0.0.jar!"
+echo "  [SUCCESS] Built TrueVision-${MC_VERSION}-1.0.0.jar!"
 echo "  Location: $OUTPUT_JAR"
 echo "=========================================================="

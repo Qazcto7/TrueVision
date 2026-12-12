@@ -3,7 +3,7 @@
   "id": "truevision",
   "version": "1.0.0",
   "name": "TrueVision",
-  "description": "Client-side Minecraft 26.3 mod that reveals invisible players and mobs using the native Render State pipeline. Works on all multiplayer servers and singleplayer worlds with full Sodium, Iris, ImmediatelyFast, and ViaFabricPlus compatibility.",
+  "description": "Client-side Minecraft 26.3–26.4 mod that reveals invisible players and mobs using the native Render State pipeline. Works on all multiplayer servers and singleplayer worlds with full Sodium, Iris, ImmediatelyFast, and ViaFabricPlus compatibility.",
   "authors": [
     "Kazim"
   ],

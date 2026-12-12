@@ -14,9 +14,11 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -232,9 +234,20 @@ public class TrueVisionClient implements ClientModInitializer {
 
     private static void playClickSound(Minecraft client, float pitch) {
         if (client != null && client.getSoundManager() != null) {
-            client.getSoundManager().play(
-                SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch)
-            );
+            client.getSoundManager().play(new SimpleSoundInstance(
+                SoundEvents.UI_BUTTON_CLICK.value().location(),
+                SoundSource.UI,
+                0.25f,
+                pitch,
+                SoundInstance.createUnseededRandom(),
+                false,
+                0,
+                SoundInstance.Attenuation.NONE,
+                0.0,
+                0.0,
+                0.0,
+                true
+            ));
         }
     }
 

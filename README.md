@@ -1,6 +1,6 @@
-# TrueVision — Minecraft 26.3
+# TrueVision — Minecraft 26.3 / 26.4
 
-A lightweight, **100% client-side** Fabric mod for **Minecraft 26.3 (Java 25+, Mojang Mappings)** that reveals invisible players and mobs using Minecraft's native Render State pipeline.
+A lightweight, **100% client-side** Fabric mod for **Minecraft 26.3–26.4 (Java 25+, Mojang Mappings)** that reveals invisible players and mobs using Minecraft's native Render State pipeline.
 
 Works out of the box on **all multiplayer servers** (Vanilla, Paper, Spigot, Purpur, Folia, BungeeCord, Velocity, Realms, Fabric/NeoForge, and ViaFabricPlus multi-version servers) as well as **all singleplayer and LAN worlds** — sends **zero network packets** and requires **no server-side installation**.
 
@@ -48,10 +48,18 @@ Settings are automatically saved atomically to:
 
 ---
 
-## Building Locally (`build.sh`)
+## Building Locally
+
+Using Gradle 9.9.4:
+
+```bash
+./gradlew build
+```
+
+Or using the standalone SKLauncher script (`build.sh`):
 
 ```bash
 ./build.sh
 ```
 
-Compiles all Java sources with `--release 25 -encoding UTF-8`, packages `build/libs/TrueVision-26.3-1.0.0.jar`, and installs it into `$SKLAUNCHER_DIR/instances/fabric-latest/mods/` when present.
+Compiles all Java sources with `--release 25 -encoding UTF-8`, packages `build/libs/TrueVision-26.4-1.0.0.jar`, and installs it into SKLauncher Fabric mod folders when present.
