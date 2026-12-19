@@ -44,4 +44,27 @@ public abstract class EntityMixin {
             cir.setReturnValue(false);
         }
     }
+
+    /**
+     * Reports TrueVision glowing targets on the client side so third-party entity occlusion
+     * cullers that inspect {@link Entity#isCurrentlyGlowing()} (such as SiliciumX) exempt
+     * revealed invisible mobs and avatars from wall occlusion culling when See Through Walls is enabled.
+     * Strictly isolated to client-side levels so integrated servers and Lithium AI are untouched.
+     */
+    @Inject(
+        method = "isCurrentlyGlowing",
+        at = @At("HEAD"),
+        cancellable = true,
+        require = 0
+    )
+    private void truevision$onIsCurrentlyGlowing(CallbackInfoReturnable<Boolean> cir) {
+        Entity self = (Entity) (Object) this;
+        if (self.level() == null || !self.level().isClientSide()) {
+            return;
+        }
+
+        if (VisionHelper.shouldAppearGlowing(Minecraft.getInstance(), self)) {
+            cir.setReturnValue(true);
+        }
+    }
 }

@@ -35,11 +35,14 @@ public class TrueVisionConfig {
         return INSTANCE.enabled;
     }
 
-    public static synchronized boolean toggleEnabled() {
-        boolean next = !INSTANCE.enabled;
-        INSTANCE.enabled = next;
+    public static synchronized boolean setEnabled(boolean enabled) {
+        INSTANCE.enabled = enabled;
         save();
-        return next;
+        return enabled;
+    }
+
+    public static synchronized boolean toggleEnabled() {
+        return setEnabled(!INSTANCE.enabled);
     }
 
     public static VisionMode getVisionMode() {
@@ -55,43 +58,54 @@ public class TrueVisionConfig {
     }
 
     public static synchronized VisionMode cycleMode() {
-        VisionMode next = getVisionMode().next();
-        INSTANCE.visionMode = next;
-        save();
-        return next;
+        return setVisionMode(getVisionMode().next());
     }
 
     public static boolean isSeeThroughWalls() {
         return INSTANCE.seeThroughWalls;
     }
 
-    public static synchronized boolean toggleSeeThroughWalls() {
-        boolean next = !INSTANCE.seeThroughWalls;
-        INSTANCE.seeThroughWalls = next;
+    public static synchronized boolean setSeeThroughWalls(boolean seeThroughWalls) {
+        INSTANCE.seeThroughWalls = seeThroughWalls;
         save();
-        return next;
+        return seeThroughWalls;
+    }
+
+    public static synchronized boolean toggleSeeThroughWalls() {
+        return setSeeThroughWalls(!INSTANCE.seeThroughWalls);
     }
 
     public static boolean isAffectPlayersOnly() {
         return INSTANCE.affectPlayersOnly;
     }
 
-    public static synchronized boolean toggleAffectPlayersOnly() {
-        boolean next = !INSTANCE.affectPlayersOnly;
-        INSTANCE.affectPlayersOnly = next;
+    public static synchronized boolean setAffectPlayersOnly(boolean affectPlayersOnly) {
+        INSTANCE.affectPlayersOnly = affectPlayersOnly;
         save();
-        return next;
+        return affectPlayersOnly;
+    }
+
+    public static synchronized boolean toggleAffectPlayersOnly() {
+        return setAffectPlayersOnly(!INSTANCE.affectPlayersOnly);
     }
 
     public static boolean isShowNameBadge() {
         return INSTANCE.showNameBadge;
     }
 
-    public static synchronized boolean toggleShowNameBadge() {
-        boolean next = !INSTANCE.showNameBadge;
-        INSTANCE.showNameBadge = next;
+    public static synchronized boolean setShowNameBadge(boolean showNameBadge) {
+        INSTANCE.showNameBadge = showNameBadge;
         save();
-        return next;
+        return showNameBadge;
+    }
+
+    public static synchronized boolean toggleShowNameBadge() {
+        return setShowNameBadge(!INSTANCE.showNameBadge);
+    }
+
+    public static synchronized void resetDefaults() {
+        INSTANCE = new TrueVisionConfig();
+        save();
     }
 
     public static synchronized void load() {

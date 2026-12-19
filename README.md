@@ -1,6 +1,6 @@
-# TrueVision — Minecraft 26.3 / 26.4
+# TrueVision — Minecraft 26.4.1
 
-A lightweight, **100% client-side** Fabric mod for **Minecraft 26.3–26.4 (Java 25+, Mojang Mappings)** that reveals invisible players and mobs using Minecraft's native Render State pipeline.
+A lightweight, **100% client-side** Fabric mod for **Minecraft 26.4 / 26.4.1 (Java 25+, Mojang Mappings)** that reveals invisible players and mobs using Minecraft's native Render State pipeline.
 
 Works out of the box on **all multiplayer servers** (Vanilla, Paper, Spigot, Purpur, Folia, BungeeCord, Velocity, Realms, Fabric/NeoForge, and ViaFabricPlus multi-version servers) as well as **all singleplayer and LAN worlds** — sends **zero network packets** and requires **no server-side installation**.
 
@@ -8,9 +8,10 @@ Works out of the box on **all multiplayer servers** (Vanilla, Paper, Spigot, Pur
 
 ## Features
 
-1. **Native Minecraft 26.3 Render State Architecture**:
+1. **Native Minecraft 26.4.1 Render State Architecture**:
    - Hooks `LivingEntityRenderState` / `AvatarRenderState` extraction cleanly without touching vertex buffers or draw calls (`submit`/`render`).
-   - Fully compatible with **Sodium**, **Iris**, **ImmediatelyFast**, **ModernFix**, **NoRender**, **Freecam**, **ViaFabricPlus**, and large client modpacks (`priority = 1100`, `require = 0`, zero `@Overwrite`).
+   - Fully compatible with **Sodium**, **Iris**, **ImmediatelyFast**, **SiliciumX**, **Lithium**, **Mod Menu**, **ScalableLux**, **Dynamic FPS**, **Better Block Entities (BBE)**, **ViaFabricPlus**, and large client modpacks (`priority = 1100`, `require = 0`, zero `@Overwrite`).
+   - Integrates with entity occlusion cullers (including **SiliciumX** and **Sodium**) via client-only `Entity.isCurrentlyGlowing()` and `Minecraft.shouldEntityAppearGlowing()` so glowing invisible entities behind walls are never culled when **See Through Walls** is enabled.
    - Preserves vanilla glowing effects (such as Spectral Arrows) and excludes multiplayer server holograms (`ArmorStand`) and decorative invisible entities (`ItemFrame`, `Display`, `Marker`).
 
 2. **Four Customizable Vision Modes**:
@@ -24,7 +25,8 @@ Works out of the box on **all multiplayer servers** (Vanilla, Paper, Spigot, Pur
    - Recovers hidden, sneaking, or blank-display-name tags with a color-safe `[INVIS]` prefix while respecting `F1` (Hide HUD) and `F5`/Freecam/Spectator camera entities.
    - Toggleable **See Through Walls** setting: when disabled, uses `ClipContext.Block.VISUAL` so transparent blocks (glass, iron bars, fences) never block vision while solid walls suppress outlines.
 
-4. **Controls, Commands & Feedback**:
+4. **Mod Menu Config Screen, Controls & Commands**:
+   - **Mod Menu Integration:** Native in-game settings screen accessible directly from **Mod Menu** (zero extra UI library dependencies).
    - **`V` Key**: Toggle TrueVision ON / OFF (rebindable under *Controls → TrueVision*).
    - **`B` Key**: Cycle between vision modes.
    - **Client-Only Commands (`/tv` or `/truevision`)**:
@@ -33,6 +35,7 @@ Works out of the box on **all multiplayer servers** (Vanilla, Paper, Spigot, Pur
      - `/tv walls` (or `/tv throughwalls`) — Toggle outlines and sneaking nametags through walls
      - `/tv players` — Toggle Players Only vs All Living Entities (Players & Mobs)
      - `/tv badge` — Toggle the `[INVIS]` nametag badge
+     - `/tv config` (or `/tv gui`) — Open the in-game settings screen
      - `/tv status` — View current settings and active keybinds
      - `/tv help` — Show command and vision mode guide
    - Plays a subtle UI click sound with ActionBar and Toast notifications.
@@ -62,4 +65,4 @@ Or using the standalone SKLauncher script (`build.sh`):
 ./build.sh
 ```
 
-Compiles all Java sources with `--release 25 -encoding UTF-8`, packages `build/libs/TrueVision-26.4-1.0.0.jar`, and installs it into SKLauncher Fabric mod folders when present.
+Compiles all Java sources with `--release 25 -encoding UTF-8`, packages `build/libs/TrueVision-26.4.1-1.0.0.jar`, and installs it into SKLauncher 26.4.x Fabric mod folders when present.

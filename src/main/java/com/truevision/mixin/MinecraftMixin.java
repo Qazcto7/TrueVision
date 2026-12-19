@@ -1,8 +1,6 @@
 package com.truevision.mixin;
 
 import com.truevision.VisionHelper;
-import com.truevision.config.TrueVisionConfig;
-import com.truevision.config.VisionMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *
  * Enables Minecraft's native outline buffer for revealed invisible entities while
  * respecting the seeThroughWalls visual line-of-sight option (transparent blocks such as
- * glass do not block vision).
+ * glass do not block vision) and Sodium's entity culling exemption check.
  */
 @Mixin(value = Minecraft.class, priority = 1100)
 public abstract class MinecraftMixin {
@@ -27,14 +25,7 @@ public abstract class MinecraftMixin {
         require = 0
     )
     private void truevision$onShouldEntityAppearGlowing(Entity entity, CallbackInfoReturnable<Boolean> cir) {
-        if (entity == null || !TrueVisionConfig.isEnabled()
-                || TrueVisionConfig.getVisionMode() != VisionMode.OPAQUE_GLOWING) {
-            return;
-        }
-
-        if (VisionHelper.isTargetEntity(entity)
-                && VisionHelper.isEntityInvisible(entity)
-                && VisionHelper.canSeeEntity((Minecraft) (Object) this, entity)) {
+        if (VisionHelper.shouldAppearGlowing((Minecraft) (Object) this, entity)) {
             cir.setReturnValue(true);
         }
     }

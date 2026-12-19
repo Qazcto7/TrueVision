@@ -2,6 +2,7 @@ package com.truevision;
 
 import com.truevision.config.TrueVisionConfig;
 import com.truevision.config.VisionMode;
+import com.truevision.gui.TrueVisionConfigScreen;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.fabricmc.api.ClientModInitializer;
@@ -35,6 +36,7 @@ public class TrueVisionClient implements ClientModInitializer {
 
     private static KeyMapping toggleKey;
     private static KeyMapping modeKey;
+    private static volatile boolean openConfigRequested;
 
     @Override
     public void onInitializeClient() {
@@ -64,9 +66,15 @@ public class TrueVisionClient implements ClientModInitializer {
             category
         ));
 
-        // Client tick listener for debounced key handling
+        // Client tick listener for debounced key handling and deferred GUI open
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client == null || client.player == null || client.level == null || toggleKey == null || modeKey == null) {
+                return;
+            }
+
+            if (openConfigRequested && client.gui != null && client.gui.screen() == null && client.gui.overlay() == null) {
+                openConfigRequested = false;
+                client.gui.setScreen(new TrueVisionConfigScreen(null));
                 return;
             }
 
@@ -135,6 +143,14 @@ public class TrueVisionClient implements ClientModInitializer {
             }))
             .then(literal("badge").executes(context -> {
                 toggleBadgeAction(context.getSource());
+                return 1;
+            }))
+            .then(literal("config").executes(context -> {
+                openConfigRequested = true;
+                return 1;
+            }))
+            .then(literal("gui").executes(context -> {
+                openConfigRequested = true;
                 return 1;
             }))
             .then(literal("status").executes(context -> {
@@ -251,6 +267,14 @@ public class TrueVisionClient implements ClientModInitializer {
         }
     }
 
+    public static String getToggleKeyLabel() {
+        return getKeyDisplayName(toggleKey, "V");
+    }
+
+    public static String getModeKeyLabel() {
+        return getKeyDisplayName(modeKey, "B");
+    }
+
     private static String getKeyDisplayName(KeyMapping mapping, String fallback) {
         if (mapping == null) {
             return fallback;
@@ -265,8 +289,8 @@ public class TrueVisionClient implements ClientModInitializer {
         boolean throughWalls = TrueVisionConfig.isSeeThroughWalls();
         boolean playersOnly = TrueVisionConfig.isAffectPlayersOnly();
         boolean badge = TrueVisionConfig.isShowNameBadge();
-        String toggleLabel = getKeyDisplayName(toggleKey, "V");
-        String modeLabel = getKeyDisplayName(modeKey, "B");
+        String toggleLabel = getToggleKeyLabel();
+        String modeLabel = getModeKeyLabel();
 
         source.sendFeedback(Component.literal("§6===== [TrueVision Status] ====="));
         source.sendFeedback(Component.literal("§7Status: " + (enabled ? "§aON" : "§cOFF")));
@@ -275,13 +299,13 @@ public class TrueVisionClient implements ClientModInitializer {
         source.sendFeedback(Component.literal("§7Target Filter: " + (playersOnly ? "§aPlayers Only" : "§eAll Living Entities (Players & Mobs)")));
         source.sendFeedback(Component.literal("§7[INVIS] Nametag Badge: " + (badge ? "§aON" : "§cOFF")));
         source.sendFeedback(Component.literal("§7Keybinds: §f[" + toggleLabel + "] §7Toggle | §f[" + modeLabel + "] §7Cycle Mode"));
-        source.sendFeedback(Component.literal("§7Commands: §f/tv §7| §f/tv mode §7| §f/tv walls §7| §f/tv players §7| §f/tv badge §7| §f/tv status §7| §f/tv help"));
+        source.sendFeedback(Component.literal("§7Commands: §f/tv §7| §f/tv mode §7| §f/tv walls §7| §f/tv players §7| §f/tv badge §7| §f/tv config §7| §f/tv status §7| §f/tv help"));
         source.sendFeedback(Component.literal("§6==============================="));
     }
 
     private static void sendHelpReport(FabricClientCommandSource source) {
-        String toggleLabel = getKeyDisplayName(toggleKey, "V");
-        String modeLabel = getKeyDisplayName(modeKey, "B");
+        String toggleLabel = getToggleKeyLabel();
+        String modeLabel = getModeKeyLabel();
 
         source.sendFeedback(Component.literal("§6===== [TrueVision Command Help] ====="));
         source.sendFeedback(Component.literal("§f/tv §8(or /truevision, /tv toggle) §7- Toggle TrueVision ON / OFF"));
@@ -289,6 +313,7 @@ public class TrueVisionClient implements ClientModInitializer {
         source.sendFeedback(Component.literal("§f/tv walls §8(or /tv throughwalls) §7- Toggle outlines & sneaking tags through walls"));
         source.sendFeedback(Component.literal("§f/tv players §7- Toggle Players Only vs Players & Mobs"));
         source.sendFeedback(Component.literal("§f/tv badge §7- Toggle the [INVIS] nametag badge"));
+        source.sendFeedback(Component.literal("§f/tv config §8(or /tv gui) §7- Open the in-game settings screen"));
         source.sendFeedback(Component.literal("§f/tv status §7- Show current configuration and status"));
         source.sendFeedback(Component.literal("§f/tv help §7- Show this help guide"));
         source.sendFeedback(Component.literal("§7Available Vision Modes:"));

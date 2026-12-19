@@ -82,6 +82,21 @@ public final class VisionHelper {
     }
 
     /**
+     * Checks whether the entity should appear glowing under TrueVision's OPAQUE_GLOWING mode.
+     * Shared by both MinecraftMixin and EntityMixin so entity-culling mods (such as SiliciumX
+     * and Sodium) exempt revealed glowing mobs and avatars from occlusion culling through walls.
+     */
+    public static boolean shouldAppearGlowing(Minecraft mc, Entity entity) {
+        if (entity == null || !TrueVisionConfig.isEnabled()
+                || TrueVisionConfig.getVisionMode() != VisionMode.OPAQUE_GLOWING) {
+            return false;
+        }
+        return isTargetEntity(entity)
+            && isEntityInvisible(entity)
+            && canSeeEntity(mc, entity);
+    }
+
+    /**
      * Invoked at the tail of LivingEntityRenderer.extractRenderState to update the extracted render state.
      * Does not touch vertex buffers or draw calls, preserving compatibility with Sodium, Iris, and ImmediatelyFast.
      */
